@@ -6,7 +6,7 @@ An end-to-end data cleaning, ETL, and interactive business intelligence dashboar
 
 ## 📊 Dashboard Preview
 
-![Automotive Market & Performance Analytics](car_dashboard-preview.png)
+![Automotive Market & Performance Analytics](car_dashboard_preview.png)
 
 
 ---
