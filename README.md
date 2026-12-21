@@ -1,83 +1,53 @@
-# ✈️ Travel Details & Tourist Behaviour Analytics Dashboard (Power BI)
+# 🏎️ Automotive Market & Performance Analytics Dashboard (Power BI)
 
-An end-to-end data cleaning and interactive business intelligence dashboard built with **Power Query** and **Microsoft Power BI** to analyze travel patterns, destination popularity, seasonal trends, accommodation preferences, and traveler demographics.
+An end-to-end data cleaning, ETL, and interactive business intelligence dashboard built with **Power Query** and **Microsoft Power BI** to analyze global car prices, engine performance, top speeds, acceleration records, and fuel type distributions across 1,213 vehicle models.
 
 ---
 
 ## 📊 Dashboard Preview
 
-![Travel Details & Tourist Behaviour Analytics](travel_dashboard_preview.png)
+![Automotive Market & Performance Analytics](car_dashboard-preview.png)
+
 
 ---
 
 ## 📁 Dataset Source & Attribution
-- **Dataset:** [Traveler Trip Dataset](https://kaggle.com)
-- **Author:** Srimathy Sivanessan (Kaggle)
-- **Scope:** Detailed travel records covering trip durations, destinations, start/end dates, accommodation types, and traveler demographics (age, gender, nationality).
+- **Dataset:** [Cars Datasets (2025)](https://kaggle.com)
+- **Author:** Abdul Malik (Kaggle)
+- **Scope:** 1,213 car models featuring manufacturer names, engine specifications, CC/battery capacity, horsepower, top speed, 0–100 km/h acceleration, prices (USD), fuel types, and seating capacity.
 
 ---
 
 ## 🎯 Project Objectives
-- Track overall travel volume (`Total Trips`), average trip length (`Avg Duration`), average traveler age (`Avg Age`), and the most visited destination (`Top Destination`).
-- Identify top-performing tourist cities and preferred accommodation types (`Hotel`, `Airbnb`, `Hostel`, `Resort`, `Villa`).
-- Analyze monthly travel seasonality to pinpoint peak and off-peak travel periods.
-- Segment travelers by generation (`Gen Z`, `Millennials`, `Gen X`) and gender (`Female` vs. `Male`).
+- Track overall market metrics including total analyzed models (`1,213`), average vehicle price (`$137K`), top speed record (`500 km/h`), and fastest 0–100 km/h acceleration (`1.6 sec`).
+- Identify the top 5 most expensive car models and the top 5 luxury/performance brands by average price and average horsepower.
+- Analyze vehicle distribution across primary fuel technologies (`Petrol`, `Diesel`, `Electric`, `Hybrid`, `Plug-In Hybrid`).
+- Enable dynamic filtering by `Brand/Company`, `Fuel Types`, and `Seats`.
 
 ---
 
 ## 🧹 Data Cleaning & Transformation (Power Query)
-Before building the visualizations, several data preparation steps were executed in Power Query:
-1. **Handling Missing Values & Trimming:** Removed incomplete/null entries and trimmed trailing whitespaces across text fields.
-2. **Destination Standardization:** Standardized inconsistent destination formats (e.g., `"London"` vs. `"London, UK"`, `"Bali"` vs. `"Bali, Indonesia"`) into uniform `"City, Country"` strings across all 137 valid trips.
-3. **Splitting Columns:** Split the standardized `Destination` column by delimiter into separate **`City`** and **`Country`** columns for granular filtering.
-4. **Date Parsing:** Converted `Start date` and `End date` from US format (`MM/DD/YYYY`) into proper date types using *Change Type with Locale (`English - United States`)*.
+Extensive data wrangling was performed in Power Query to convert raw, mixed-string specifications into clean analytical fields:
+1. **Header & Whitespace Standardization:** Promoted first row to headers and trimmed trailing spaces across brand and model names.
+2. **Splitting Dual Specifications:** Split `CC/Battery Capacity` by delimiter (`/`) into separate `Engine_CC` and `Battery_kWh` columns, and extracted base prices from ranged strings (e.g., `$12,000-$15,000`).
+3. **Unit Extraction & Type Conversion:** Stripped embedded text units (`hp`, `km/h`, `sec`, `Nm`), adjusted decimal scaling on `Performance(0 - 100 )KM/H`, and converted `Cars Prices` into US Currency (`$`) using *Change Type with Locale (`English - United States`)*.
+4. **Outlier & Error Handling:** Replaced malformed/unrealistic values (such as `1 hp`, `1 Nm` torque, and `< 1.5 sec` acceleration entries) and type conversion errors with `null` so statistical averages remain accurate.
+5. **Category Normalization:** Standardized casing in `Fuel Types` (`Capitalize Each Word`) and consolidated drivetrain tags (`Petrol/Awd` -> `Petrol`).
 
 ---
 
-## 📐 Data Modeling & DAX Formulas
-Created a Calculated Column for generational segmentation and core DAX Measures for dynamic KPI tracking:
+## 📐 DAX Measures
+Created dynamic DAX measures to drive the KPI cards and visual rankings:
 
-- **Calculated Column:**
-  ```dax
-  Age Group = 
-  SWITCH(
-      TRUE(),
-      'Travel details dataset-selected-columns'[Traveler age] <= 26, "Gen Z (18-26)",
-      'Travel details dataset-selected-columns'[Traveler age] <= 42, "Millennials (27-42)",
-      "Gen X (43+)"
-  )
-  ```
-- **Key Measures:**
-  ```dax
-  Total Trips = COUNT('Travel details dataset-selected-columns'[Trip ID])
+```dax
+Total Models = COUNT('Cars Datasets 2025'[Cars Names])
 
-  Avg Duration = AVERAGE('Travel details dataset-selected-columns'[Duration (days)])
+Avg Car Price = AVERAGE('Cars Datasets 2025'[Cars Prices])
 
-  Avg Age = AVERAGE('Travel details dataset-selected-columns'[Traveler age])
+Max Top Speed = MAX('Cars Datasets 2025'[Total Speed]) & " km/h"
 
-  Top Destination = 
-  CALCULATE(
-      SELECTEDVALUE('Travel details dataset-selected-columns'[City]),
-      TOPN(
-          1,
-          ALL('Travel details dataset-selected-columns'[City]),
-          CALCULATE(COUNT('Travel details dataset-selected-columns'[Trip ID])),
-          DESC
-      )
-  )
-  ```
-
----
-
-## 💡 Key Insights
-- **Overall Travel Summary:** Across **137 analyzed trips**, the average vacation lasts **7.61 days**, with an average traveler age of **33.2 years**.
-- **Top Destinations:** **Paris** leads as the #1 most visited city (**15 trips**), followed closely by **Sydney** (**13**), **Tokyo** (**13**), and **Bali** (**12**).
-- **Accommodation Preferences:** **Hotels** remain the dominant choice (**60 trips**), followed by **Airbnb** (**30 trips**) and **Hostels** (**24 trips**), while Resorts and Villas account for smaller niche segments.
-- **Peak Travel Season:** Travel activity peaks during the mid-to-late summer months (**August and September** with **17 trips** each, followed by **July** with **16 trips**), while dipping in February and December.
-- **Traveler Demographics:** **Millennials (27–42)** make up the overwhelming majority of travelers (**61 Female**, **42 Male**), far outnumbering Gen Z (18–26) and Gen X (43+).
-
----
-
-## 🛠️ Tools Used
-- **Microsoft Power BI Desktop** (Data Modeling, DAX, Dark-Theme Dashboard Design)
-- **Power Query (M)** (ETL, Data Standardization & Text Parsing)
+Fastest 0-100 = 
+CALCULATE(
+    MIN('Cars Datasets 2025'[Performance(0 - 100 )KM/H]),
+    'Cars Datasets 2025'[Performance(0 - 100 )KM/H] > 1.5
+) & " sec"
